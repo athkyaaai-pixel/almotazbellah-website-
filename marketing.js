@@ -26,11 +26,18 @@ line('ويُنسَّق الدعم العيني مباشرةً مع الجمعي�
 rect(0,1660,1200,80,0,teal);g.direction='ltr';line('055 115 7297     |     info@aswaq.group     |     aswaq.group',600,1713,33,white,800,1120,'center');
 return new Promise(res=>c.toBlob(res,'image/png'))
 }
-function save(file){let a=document.createElement('a');a.download=file.name;a.href=URL.createObjectURL(file);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-async function run(share){let msg=$('#msg');msg.textContent='';try{
-let file=new File([await (ready??=create())],'ASWAQ-steps.png',{type:'image/png'});
-if(share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:document.title});return}
-save(file);if(share)msg.textContent='تم طلب تنزيل الصورة لمشاركتها من جهازك.'
-}catch(e){if(e.name!=='AbortError'){ready=null;msg.textContent='تعذّر تجهيز الصورة. أعد المحاولة.'}}}
-$('#share').onclick=()=>run(true);$('#download').onclick=()=>run(false);
+async function display(){
+const flow=$('.flow');const share=$('.share');
+try{
+await document.fonts.ready;
+const logo=$('.brand-icon');if(logo?.decode)await logo.decode().catch(()=>{});
+const blob=await create();if(!blob)throw new Error('Image unavailable');
+const img=new Image();img.alt='مراحل العمل السبع في ASWAQ GROUP: '+Array.from(flow.querySelectorAll('article')).map(el=>el.textContent).join('؛ ');
+img.style.cssText='display:block;width:100%;max-width:850px;height:auto;margin:0 auto;border-radius:16px';
+img.src=URL.createObjectURL(blob);await img.decode();
+flow.replaceChildren(img);flow.style.display='block';
+}catch(e){share?.remove();}
+}
+$('.share')?.remove();
+display();
 })();
